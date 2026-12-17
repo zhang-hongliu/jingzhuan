@@ -78,4 +78,24 @@ object NotificationHelper {
             .build()
         mgr.notify(TODO_NOTIFY_BASE + todo.id.toInt(), notification)
     }
+
+    // ---------- 邮箱中转站 ----------
+    const val RELAY_CHANNEL_ID = "email_relay_channel"
+    private const val RELAY_NOTIFY_BASE = 50000
+
+    fun ensureRelayChannel(context: Context) {
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.O) return
+        val mgr = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val channel = NotificationChannel(
+            RELAY_CHANNEL_ID,
+            "邮箱中转站任务状态",
+            NotificationManager.IMPORTANCE_HIGH
+        ).apply { description = "AI Console 任务通过邮件回复的状态通知" }
+        mgr.createNotificationChannel(channel)
+    }
+
+    fun showRelay(context: Context, notification: NotificationCompat.Builder, idOffset: Int) {
+        val mgr = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        mgr.notify(RELAY_NOTIFY_BASE + kotlin.math.abs(idOffset), notification.build())
+    }
 }

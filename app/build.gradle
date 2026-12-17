@@ -58,4 +58,10 @@ dependencies {
 
     // 打开系统相册选图（Android 13+ 官方照片选择器）
     implementation 'androidx.activity:activity-ktx:1.8.2'
+
+    // 邮箱中转站：JavaMail（Android 移植版，支持 IMAP/SMTP SSL）
+    implementation 'com.sun.mail:android-mail:1.6.7'
+    implementation 'com.sun.mail:android-activation:1.6.7'
+
+    // JSON 构造与解析（org.json 为 Android 内置，此处无需额外依赖）
 }

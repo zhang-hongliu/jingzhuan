@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- 顶部工具条 -->
+    <LinearLayout
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:padding="12dp"
+        android:background="#1565C0"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <TextView
+            android:text="📧 邮箱中转站"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:textColor="#FFFFFF"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content" />
+
+        <Button
+            android:id="@+id/btn_settings"
+            style="?attr/borderlessButtonStyle"
+            android:text="⚙️ 设置"
+            android:textColor="#FFFFFF"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content" />
+
+        <Button
+            android:id="@+id/btn_refresh"
+            style="?attr/borderlessButtonStyle"
+            android:text="🔄 拉取"
+            android:textColor="#FFFFFF"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:orientation="vertical"
+            android:padding="12dp"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <TextView
+                android:id="@+id/text_status"
+                android:text="未配置邮箱，点右上角「设置」填写账号与授权码"
+                android:textSize="12sp"
+                android:textColor="#888888"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <!-- 指令表单 -->
+            <LinearLayout
+                android:background="@drawable/bg_card"
+                android:orientation="vertical"
+                android:padding="14dp"
+                android:layout_marginTop="10dp"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <TextView
+                    android:text="📤 发送指令（除 action 外都可留空）"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+
+                <TextView android:text="action"
+                    android:textSize="12sp" android:textColor="#666666"
+                    android:layout_marginTop="6dp"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content" />
+                <Spinner android:id="@+id/spinner_action"
+                    android:layout_width="match_parent" android:layout_height="wrap_content" />
+
+                <!-- 项目快捷选择：填入预设值，仍可手动改下面的字段 -->
+                <LinearLayout android:orientation="horizontal" android:gravity="center_vertical"
+                    android:layout_marginTop="6dp"
+                    android:layout_width="match_parent" android:layout_height="wrap_content">
+                    <TextView android:text="项目快捷填入："
+                        android:textSize="12sp" android:textColor="#666666"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content" />
+                    <Spinner android:id="@+id/spinner_project"
+                        android:layout_width="0dp" android:layout_weight="1"
+                        android:layout_height="wrap_content" />
+                </LinearLayout>
+
+                <EditText android:id="@+id/edit_project"
+                    android:hint="project（项目名/ID/目录名，可留空）"
+                    android:inputType="text"
+                    android:layout_width="match_parent" android:layout_height="wrap_content" />
+
+                <EditText android:id="@+id/edit_title"
+                    android:hint="title（任务标题，可留空）"
+                    android:inputType="text"
+                    android:layout_width="match_parent" android:layout_height="wrap_content" />
+
+                <EditText android:id="@+id/edit_description"
+                    android:hint="description（任务描述，可留空）"
+                    android:inputType="textMultiLine"
+                    android:minLines="2"
+                    android:layout_width="match_parent" android:layout_height="wrap_content" />
+
+                <LinearLayout android:orientation="horizontal" android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+                    <EditText android:id="@+id/edit_branch"
+                        android:hint="branch（个人分支）"
+                        android:inputType="text"
+                        android:layout_width="0dp" android:layout_weight="1"
+                        android:layout_height="wrap_content" />
+                </LinearLayout>
+
+                <EditText android:id="@+id/edit_base_branch"
+                    android:hint="baseBranch（基线分支，可留空）"
+                    android:inputType="text"
+                    android:layout_width="match_parent" android:layout_height="wrap_content" />
+
+                <LinearLayout android:orientation="horizontal" android:gravity="center_vertical"
+                    android:layout_width="match_parent" android:layout_height="wrap_content">
+                    <EditText android:id="@+id/edit_cicd"
+                        android:hint="cicd（pcicd / ucicd，可留空）"
+                        android:inputType="text"
+                        android:layout_width="0dp" android:layout_weight="1"
+                        android:layout_height="wrap_content" />
+                    <EditText android:id="@+id/edit_model"
+                        android:hint="model（可留空）"
+                        android:inputType="text"
+                        android:layout_width="0dp" android:layout_weight="1"
+                        android:layout_height="wrap_content" />
+                </LinearLayout>
+
+                <EditText android:id="@+id/edit_task_id"
+                    android:hint="taskId（status/message/run/cancel/publish 用，可留空）"
+                    android:inputType="text"
+                    android:layout_width="match_parent" android:layout_height="wrap_content" />
+
+                <EditText android:id="@+id/edit_text"
+                    android:hint="text（message 指令的追加内容，可留空）"
+                    android:inputType="textMultiLine"
+                    android:minLines="1"
+                    android:layout_width="match_parent" android:layout_height="wrap_content" />
+
+                <EditText android:id="@+id/edit_limit"
+                    android:hint="limit（list 指令，1~50，可留空）"
+                    android:inputType="number"
+                    android:layout_width="match_parent" android:layout_height="wrap_content" />
+
+                <Button android:id="@+id/btn_send"
+                    android:text="📨 发送指令邮件"
+                    android:layout_marginTop="6dp"
+                    android:layout_width="match_parent" android:layout_height="wrap_content" />
+            </LinearLayout>
+
+            <!-- 回复列表 -->
+            <LinearLayout
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginTop="14dp"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+                <TextView
+                    android:text="📥 回复 / 任务状态"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="wrap_content" />
+                <Button android:id="@+id/btn_clear"
+                    style="?attr/borderlessButtonStyle"
+                    android:text="清空"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+
+            <TextView android:id="@+id/text_empty"
+                android:text="暂无回复。发送指令后点右上角「拉取」，或开启后台自动拉取。"
+                android:textSize="13sp" android:textColor="#AAAAAA"
+                android:layout_marginTop="8dp"
+                android:layout_width="match_parent" android:layout_height="wrap_content" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/list_replies"
+                android:nestedScrollingEnabled="false"
+                android:layout_marginTop="4dp"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

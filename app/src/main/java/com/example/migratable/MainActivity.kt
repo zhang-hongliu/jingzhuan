@@ -14,6 +14,9 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.migratable.coloring.ColoringActivity
+import com.example.migratable.emailrelay.EmailRelayActivity
+import com.example.migratable.emailrelay.RelayConfig
+import com.example.migratable.emailrelay.RelayPollScheduler
 import com.example.migratable.inventory.ExpiryScheduler
 import com.example.migratable.inventory.InventoryActivity
 import com.example.migratable.reminders.ReminderLibraryActivity
@@ -84,6 +87,13 @@ class MainActivity : AppCompatActivity() {
         // ---------- 物品 ----------
         findViewById<Button>(R.id.btn_inventory).setOnClickListener {
             startActivity(Intent(this, InventoryActivity::class.java))
+        }
+
+        // ---------- 邮箱中转站 ----------
+        RelayConfig.init(this)
+        RelayPollScheduler.sync(this)
+        findViewById<Button>(R.id.btn_email_relay).setOnClickListener {
+            startActivity(Intent(this, EmailRelayActivity::class.java))
         }
 
         // ---------- 照片变涂色画 ----------

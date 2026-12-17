@@ -16,6 +16,9 @@
     <!-- 拍照 / 扫码 -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <!-- 邮箱中转站：IMAP/SMTP 收发邮件 -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <application
         android:allowBackup="true"
@@ -102,5 +105,17 @@
             android:name=".coloring.ColoringActivity"
             android:exported="false"
             android:label="照片变涂色画" />
+
+        <!-- 邮箱中转站：通过邮件给 PC 端 AI Console 下指令 -->
+        <activity
+            android:name=".emailrelay.EmailRelayActivity"
+            android:exported="false"
+            android:label="邮箱中转站"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".emailrelay.RelaySettingsActivity"
+            android:exported="false"
+            android:label="邮箱设置"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 </manifest>

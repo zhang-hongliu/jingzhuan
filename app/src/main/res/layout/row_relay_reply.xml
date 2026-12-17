@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:padding="12dp"
+    android:layout_marginBottom="8dp"
+    android:background="@drawable/bg_card"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout android:orientation="horizontal" android:gravity="center_vertical"
+        android:layout_width="match_parent" android:layout_height="wrap_content">
+        <TextView android:id="@+id/text_icon"
+            android:text="📧" android:textSize="18sp"
+            android:layout_width="wrap_content" android:layout_height="wrap_content" />
+        <TextView android:id="@+id/text_type"
+            android:text="task_status" android:textSize="13sp" android:textStyle="bold"
+            android:textColor="#1565C0"
+            android:layout_marginStart="6dp"
+            android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" />
+        <TextView android:id="@+id/text_time"
+            android:text="" android:textSize="11sp" android:textColor="#999999"
+            android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    </LinearLayout>
+
+    <TextView android:id="@+id/text_title"
+        android:text="" android:textSize="15sp" android:textStyle="bold" android:textColor="#222222"
+        android:layout_marginTop="6dp"
+        android:layout_width="match_parent" android:layout_height="wrap_content" />
+
+    <TextView android:id="@+id/text_detail"
+        android:text="" android:textSize="13sp" android:textColor="#555555"
+        android:layout_marginTop="4dp"
+        android:layout_width="match_parent" android:layout_height="wrap_content" />
+
+    <TextView android:id="@+id/text_text"
+        android:text="" android:textSize="12sp" android:textColor="#777777"
+        android:layout_marginTop="6dp"
+        android:maxLines="6"
+        android:layout_width="match_parent" android:layout_height="wrap_content" />
+
+    <LinearLayout android:id="@+id/row_actions"
+        android:orientation="horizontal"
+        android:layout_marginTop="8dp"
+        android:layout_width="match_parent" android:layout_height="wrap_content">
+        <Button android:id="@+id/btn_use_task_id"
+            style="?attr/borderlessButtonStyle"
+            android:text="用此任务ID继续"
+            android:textSize="12sp"
+            android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    </LinearLayout>
+</LinearLayout>
