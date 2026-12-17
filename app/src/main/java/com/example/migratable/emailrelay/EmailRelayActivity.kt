@@ -18,7 +18,9 @@ import kotlinx.coroutines.launch
 
 /**
  * 新建任务界面：只通过邮件发 create 指令。
- * 项目 / 分支 / 基线分支 均内置下拉可选，同时可手填、可留空；描述可留空。
+ * - 创建后立即在本地生成任务卡片（待回执）
+ * - 点任务进详情看状态
+ * - 每次进入页面自动拉邮件更新
  */
 class EmailRelayActivity : AppCompatActivity() {
 
@@ -28,7 +30,7 @@ class EmailRelayActivity : AppCompatActivity() {
     private lateinit var editDescription: EditText
     private lateinit var textStatus: TextView
     private lateinit var textEmpty: TextView
-    private lateinit var adapter: RelayReplyAdapter
+    private lateinit var taskAdapter: RelayTaskAdapter
 
     private lateinit var branchAdapter: ArrayAdapter<String>
     private lateinit var baseBranchAdapter: ArrayAdapter<String>
@@ -45,25 +47,28 @@ class EmailRelayActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btn_settings).setOnClickListener {
             startActivity(Intent(this, RelaySettingsActivity::class.java))
         }
-        findViewById<Button>(R.id.btn_refresh).setOnClickListener { pull() }
+        findViewById<Button>(R.id.btn_refresh).setOnClickListener { pull(showToast = true) }
         findViewById<Button>(R.id.btn_send).setOnClickListener { createTask() }
         findViewById<Button>(R.id.btn_clear).setOnClickListener {
+            RelayTaskStore.clear(this)
             RelayHistory.clear(this)
-            adapter.submit(emptyList())
-            updateEmpty()
+            refreshTaskList()
         }
 
         refreshStatus()
-        adapter.submit(RelayHistory.load(this))
-        updateEmpty()
+        refreshTaskList()
 
-        // 从通知点进来时立即拉取一次
-        if (intent?.getBooleanExtra(EXTRA_PULL_ON_OPEN, false) == true) pull()
+        // 从通知点进来时立即拉取一次（onResume 也会拉，这里再由 extra 触发一次带提示的）
+        if (intent?.getBooleanExtra(EXTRA_PULL_ON_OPEN, false) == true) {
+            pull(showToast = true)
+        }
     }
 
     override fun onResume() {
         super.onResume()
         refreshStatus()
+        // 每次进入页面自动拉邮件更新任务状态
+        pull(showToast = false)
     }
 
     private fun bindViews() {
@@ -84,8 +89,7 @@ class EmailRelayActivity : AppCompatActivity() {
         editProject.setAdapter(projectAdapter)
         editProject.threshold = 1
         editProject.setOnItemClickListener { _, _, pos, _ ->
-            val p = RelayJson.PROJECTS[pos]
-            applyProjectBranches(p)
+            applyProjectBranches(RelayJson.PROJECTS[pos])
             editProject.setSelection(editProject.text?.length ?: 0)
         }
 
@@ -101,20 +105,17 @@ class EmailRelayActivity : AppCompatActivity() {
         editBaseBranch.threshold = 1
         showAllBranchSuggestions()
 
-        // 点击输入框即展开候选（threshold=1 时空文本不弹，这里主动弹）
         editBranch.setOnClickListener { editBranch.showDropDown() }
         editBaseBranch.setOnClickListener { editBaseBranch.showDropDown() }
         editProject.setOnClickListener { editProject.showDropDown() }
     }
 
-    /** 未选具体项目时，给出所有项目的分支合集作为候选 */
     private fun showAllBranchSuggestions() {
         val all = RelayJson.PROJECTS.flatMap { it.branches }.distinct()
         branchAdapter.clear(); branchAdapter.addAll(all); branchAdapter.notifyDataSetChanged()
         baseBranchAdapter.clear(); baseBranchAdapter.addAll(all); baseBranchAdapter.notifyDataSetChanged()
     }
 
-    /** 选中项目后：分支候选 = 该项目全部分支；自动带出推荐值和基线分支（仍可改/清空） */
     private fun applyProjectBranches(p: RelayJson.BuiltinProject) {
         branchAdapter.clear(); branchAdapter.addAll(p.branches); branchAdapter.notifyDataSetChanged()
         baseBranchAdapter.clear(); baseBranchAdapter.addAll(p.branches); baseBranchAdapter.notifyDataSetChanged()
@@ -122,16 +123,24 @@ class EmailRelayActivity : AppCompatActivity() {
             ?: p.branches.firstOrNull().orEmpty()
         editBranch.setText(recommended)
         editBaseBranch.setText(RelayJson.baseBranchOf(recommended))
-        // 输入的是 "key · name"，真正下发时 findProject 会同时识别 key 和 name
         editProject.setText(p.key)
         editProject.setSelection(editProject.text?.length ?: 0)
     }
 
     private fun setupList() {
-        adapter = RelayReplyAdapter()
-        val list = findViewById<RecyclerView>(R.id.list_replies)
+        taskAdapter = RelayTaskAdapter { item ->
+            val intent = Intent(this, RelayTaskDetailActivity::class.java)
+            intent.putExtra(RelayTaskDetailActivity.EXTRA_TASK_KEY, item.key)
+            startActivity(intent)
+        }
+        val list = findViewById<RecyclerView>(R.id.list_tasks)
         list.layoutManager = LinearLayoutManager(this)
-        list.adapter = adapter
+        list.adapter = taskAdapter
+    }
+
+    private fun refreshTaskList() {
+        taskAdapter.submit(RelayTaskStore.all(this))
+        textEmpty.visibility = if (taskAdapter.itemCount == 0) View.VISIBLE else View.GONE
     }
 
     private fun refreshStatus() {
@@ -142,28 +151,45 @@ class EmailRelayActivity : AppCompatActivity() {
         }
     }
 
-    /** 只发 create：字段全部可选可填，留空则不写入 JSON */
+    /** 创建任务：先本地落一条占位任务，再发 create 邮件 */
     private fun createTask() {
+        val projectInput = text(editProject)
+        val branch = text(editBranch)
+        val baseBranch = text(editBaseBranch)
+        val description = text(editDescription)
+
         val json = RelayJson.buildCommand(
             action = "create",
-            project = text(editProject),
-            branch = text(editBranch),
-            baseBranch = text(editBaseBranch),
-            description = text(editDescription)
+            project = projectInput,
+            branch = branch,
+            baseBranch = baseBranch,
+            description = description
         )
+
+        // 任务标题：描述首行（截取），否则用项目名
+        val title = description.lineSequence().firstOrNull { it.isNotBlank() }?.trim().orEmpty()
+            .ifBlank { RelayJson.findProject(projectInput)?.name ?: "新任务" }
+
+        val token = RelayTaskStore.newToken()
+        RelayTaskStore.addPlaceholder(this, token, title, projectInput, branch, baseBranch)
+        refreshTaskList()
+
         setBusy(true, "正在提交新建任务…")
         lifecycleScope.launch {
-            val result = RelayMailClient.sendCommand(RelayConfig, json, subject = "新建任务")
+            val result = RelayMailClient.sendCommand(
+                RelayConfig, json, subject = RelayTaskStore.subjectOf(token)
+            )
             setBusy(false)
             when (result) {
                 is MailResult.Success -> {
                     Toast.makeText(
                         this@EmailRelayActivity,
-                        "任务已提交，AI Console 拉取后会创建并开始执行",
+                        "任务已提交，进入页面会自动拉取最新状态",
                         Toast.LENGTH_LONG
                     ).show()
                     editDescription.text?.clear()
-                    pullInternal(silent = true)
+                    // 发完立即拉一次回执，尽早拿到真实任务 ID/状态
+                    pull(showToast = false)
                 }
                 is MailResult.Failure -> Toast.makeText(
                     this@EmailRelayActivity, result.message, Toast.LENGTH_LONG
@@ -172,49 +198,23 @@ class EmailRelayActivity : AppCompatActivity() {
         }
     }
 
-    private fun pull() {
-        if (!RelayConfig.isReady()) {
-            Toast.makeText(this, "请先到「设置」填写邮箱账号与授权码", Toast.LENGTH_SHORT).show()
-            return
-        }
-        setBusy(true, "正在拉取任务状态…")
-        lifecycleScope.launch { pullInternal(silent = false, doneBusy = true) }
-    }
-
-    private suspend fun pullInternal(silent: Boolean, doneBusy: Boolean = false) {
-        val result = RelayMailClient.pullReplies(RelayConfig)
-        if (doneBusy) setBusy(false)
-        when (result) {
-            is MailResult.Success -> {
-                val replies = result.data.mapNotNull { mail ->
-                    val obj = RelayJson.parseDataBlock(mail.body) ?: return@mapNotNull null
-                    RelayReply.fromJson(
-                        obj,
-                        text = RelayJson.humanText(mail.body),
-                        subject = mail.subject,
-                        messageId = mail.messageId
-                    )
-                }
-                RelayHistory.append(this@EmailRelayActivity, replies)
-                adapter.submit(RelayHistory.load(this@EmailRelayActivity))
-                updateEmpty()
-                if (!silent) {
-                    val n = replies.size
-                    Toast.makeText(
+    private fun pull(showToast: Boolean) {
+        lifecycleScope.launch {
+            val result = RelaySync.pull(this@EmailRelayActivity)
+            refreshTaskList()
+            if (showToast) {
+                when (result) {
+                    is SyncResult.Success -> Toast.makeText(
                         this@EmailRelayActivity,
-                        if (n > 0) "拉到 $n 条新状态" else "暂无新状态",
+                        if (result.newCount > 0) "更新了 ${result.newCount} 条状态" else "暂无新状态",
                         Toast.LENGTH_SHORT
+                    ).show()
+                    is SyncResult.Failure -> Toast.makeText(
+                        this@EmailRelayActivity, result.message, Toast.LENGTH_LONG
                     ).show()
                 }
             }
-            is MailResult.Failure -> {
-                if (!silent) Toast.makeText(this@EmailRelayActivity, result.message, Toast.LENGTH_LONG).show()
-            }
         }
-    }
-
-    private fun updateEmpty() {
-        textEmpty.visibility = if (adapter.itemCount == 0) View.VISIBLE else View.GONE
     }
 
     private fun setBusy(busy: Boolean, msg: String = "") {

@@ -117,5 +117,9 @@
             android:exported="false"
             android:label="邮箱设置"
             android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".emailrelay.RelayTaskDetailActivity"
+            android:exported="false"
+            android:label="任务详情" />
     </application>
 </manifest>

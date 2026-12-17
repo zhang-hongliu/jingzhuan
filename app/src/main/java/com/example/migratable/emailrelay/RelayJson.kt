@@ -87,6 +87,31 @@ object RelayJson {
     fun isToolReply(body: String): Boolean =
         body.contains(DATA_START) || body.trim().startsWith(AUTO_MARK)
 
+    /**
+     * 把一封工具回复邮件转成可展示的 RelayReply。
+     * 有数据块就按结构化解析；只有自动回复标记（如普通邮件创建任务的完成通知）则
+     * 降级为 notice，用人类可读正文展示，确保「完成邮件」不会因为没数据块而被丢弃。
+     */
+    fun toReply(mail: com.example.migratable.emailrelay.RawMail): RelayReply? {
+        val text = humanText(mail.body)
+        val obj = parseDataBlock(mail.body)
+        return if (obj != null) {
+            RelayReply.fromJson(
+                obj, text = text, subject = mail.subject,
+                messageId = mail.messageId, uid = mail.uid
+            )
+        } else {
+            RelayReply(
+                type = "notice",
+                text = text,
+                message = text,
+                subject = mail.subject,
+                messageId = mail.messageId,
+                uid = mail.uid
+            )
+        }
+    }
+
     // ================= 内置清单（写死，来自文档） =================
 
     data class BuiltinProject(

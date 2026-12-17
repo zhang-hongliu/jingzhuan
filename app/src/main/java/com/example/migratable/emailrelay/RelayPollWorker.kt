@@ -25,21 +25,17 @@ class RelayPollWorker(
             is MailResult.Success -> {
                 if (result.data.isEmpty()) return Result.success()
 
-                val replies = result.data.mapNotNull { mail ->
-                    val obj = RelayJson.parseDataBlock(mail.body) ?: return@mapNotNull null
-                    RelayReply.fromJson(
-                        obj,
-                        text = RelayJson.humanText(mail.body),
-                        subject = mail.subject,
-                        messageId = mail.messageId
-                    )
-                }
+                val replies = result.data.mapNotNull { RelayJson.toReply(it) }
                 if (replies.isEmpty()) return Result.success()
 
-                RelayHistory.append(applicationContext, replies)
+                // 每次都回看最近 60 封，只对「本次首次出现」的邮件发通知，避免重复打扰
+                val knownUids = RelayHistory.load(applicationContext).map { it.uid }.toSet()
+                val fresh = replies.filterNot { it.uid in knownUids }
 
-                // 为值得通知的回复发一条通知（任务状态/结束/错误/新建）
-                replies.filter {
+                RelayHistory.append(applicationContext, replies)
+                RelayTaskStore.upsertFromReplies(applicationContext, replies)
+
+                fresh.filter {
                     it.type in setOf("task_created", "task_status", "message_ack", "task_ack", "error")
                 }.forEach { notify(it) }
                 return Result.success()

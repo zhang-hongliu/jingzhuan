@@ -72,10 +72,12 @@ data class RelayReply(
     /** 收到该回复的邮件主题，用于会话关联 */
     val subject: String = "",
     /** 原始邮件 Message-ID，供 message 指令回复时关联会话 */
-    val messageId: String = ""
+    val messageId: String = "",
+    /** 邮件 UID，作为本地去重主键（同一封邮件反复拉取只显示一次） */
+    val uid: Long = 0L
 ) {
     companion object {
-        fun fromJson(o: JSONObject, text: String = "", subject: String = "", messageId: String = ""): RelayReply {
+        fun fromJson(o: JSONObject, text: String = "", subject: String = "", messageId: String = "", uid: Long = 0L): RelayReply {
             val task = if (o.has("task") && o.optJSONObject("task") != null) {
                 RelayTask.fromJson(o.getJSONObject("task"))
             } else null
@@ -94,7 +96,8 @@ data class RelayReply(
                 tasks = tasks,
                 text = text,
                 subject = subject,
-                messageId = messageId
+                messageId = messageId,
+                uid = uid
             )
         }
     }
