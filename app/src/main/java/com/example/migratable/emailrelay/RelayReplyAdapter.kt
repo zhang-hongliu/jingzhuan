@@ -3,7 +3,6 @@ package com.example.migratable.emailrelay
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Button
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.example.migratable.R
@@ -12,9 +11,7 @@ import java.util.Date
 import java.util.Locale
 
 /** 回复列表适配器：按时间倒序展示结构化回复 */
-class RelayReplyAdapter(
-    private val onUseTaskId: (String) -> Unit
-) : RecyclerView.Adapter<RelayReplyAdapter.VH>() {
+class RelayReplyAdapter : RecyclerView.Adapter<RelayReplyAdapter.VH>() {
 
     private val items = mutableListOf<RelayReply>()
 
@@ -32,8 +29,6 @@ class RelayReplyAdapter(
         val title: TextView = view.findViewById(R.id.text_title)
         val detail: TextView = view.findViewById(R.id.text_detail)
         val body: TextView = view.findViewById(R.id.text_text)
-        val actionRow: View = view.findViewById(R.id.row_actions)
-        val btnUse: Button = view.findViewById(R.id.btn_use_task_id)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
@@ -94,15 +89,6 @@ class RelayReplyAdapter(
         val bodyText = r.text
         holder.body.visibility = if (bodyText.isBlank()) View.GONE else View.VISIBLE
         holder.body.text = bodyText
-
-        val taskId = task?.id.orEmpty()
-        val showActions = taskId.isNotBlank() && (
-            r.type == "task_created" || r.type == "task_status" ||
-                r.type == "message_ack" || r.type == "task_ack" ||
-                r.type == "task_list" || r.type == "error"
-            )
-        holder.actionRow.visibility = if (showActions) View.VISIBLE else View.GONE
-        holder.btnUse.setOnClickListener { onUseTaskId(taskId) }
     }
 
     override fun getItemCount() = items.size

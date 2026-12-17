@@ -97,14 +97,16 @@ object RelayJson {
         val branches: List<String> = emptyList()
     )
 
-    /** project 字段可填的 6 个项目 */
+    /** project 字段可填的 6 个项目；branches 内置该项目文档列出的全部分支（个人分支 + 目标分支） */
     val PROJECTS = listOf(
         BuiltinProject("d", "demo", "D:/workspace/demo", "", listOf("dev", "master")),
         BuiltinProject(
             "pl", "platform-local", "D:/workspacenew/platform-local", "1929",
             listOf(
                 "person-zh-7.16.5.10", "person-zh-7.16.5.10-xinda", "person-zh-7.16.5.6",
-                "person-zh-7.16.5.8", "person-zh-7.16.3.4-tongyong-3.0"
+                "person-zh-7.16.5.8", "person-zh-7.16.3.4-tongyong-3.0",
+                "feature-7.16.5.10", "feature-7.16.5.10-xinda", "feature-7.16.5.6",
+                "feature-7.16.5.8", "feature-7.16.3.4-tongyong-3.0"
             )
         ),
         BuiltinProject(
@@ -112,7 +114,10 @@ object RelayJson {
             listOf(
                 "person-zh-6.11.2-guojin-9.1.0.10", "person-zh-6.11.2-guojin-9.1.0.8",
                 "person-zh-6.11.2-guojin-9.1.0.6", "person-zh-6.11.2-guojin-9.1.0.4",
-                "person-zh-7.6.16.2-lexin"
+                "person-zh-7.6.16.2-lexin",
+                "feature-6.11.2-guojin-9.1.0.10", "feature-6.11.2-guojin-9.1.0.8",
+                "feature-6.11.2-guojin-9.1.0.6", "feature-6.11.2-guojin-9.1.0.4",
+                "feature-7.6.16.2-lexin"
             )
         ),
         BuiltinProject(
@@ -126,6 +131,7 @@ object RelayJson {
             "p", "platform", "D:/workspacenew/platform", "1027",
             listOf(
                 "person-zh-v6.7.3.0-lianxiang", "person-zh-V6.7.8.0",
+                "feature-V6.7.3.0-LX", "feature-V6.7.8.0",
                 "feature-6.11.2-guojin-9.1.0.6", "feature-6.11.2-guojin_9.1",
                 "feature-V6.10.0.2_langchao_4.0-compliance"
             )
