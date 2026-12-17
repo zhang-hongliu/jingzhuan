@@ -30,6 +30,21 @@ android {
     kotlinOptions {
         jvmTarget = '17'
     }
+
+    // JavaMail（android-mail / android-activation）jar 内含重复的 META-INF 文件，打包时排除
+    packagingOptions {
+        resources {
+            excludes += [
+                'META-INF/NOTICE.md',
+                'META-INF/LICENSE.md',
+                'META-INF/LICENSE',
+                'META-INF/NOTICE',
+                'META-INF/*.SF',
+                'META-INF/*.DSA',
+                'META-INF/*.RSA'
+            ]
+        }
+    }
 }
 
 dependencies {
