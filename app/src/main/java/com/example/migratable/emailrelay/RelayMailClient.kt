@@ -128,9 +128,8 @@ object RelayMailClient {
                 var maxUid = lastUid
 
                 val messages: Array<Message> = if (lastUid > 0) {
-                    // 增量：只取比上次更大的 UID
-                    val from = (lastUid + 1).toInt().coerceAtLeast(1)
-                    uidFolder.getMessages(from, UIDFolder.LASTUID)
+                    // 增量：按 UID 范围取比上次更大的邮件
+                    uidFolder.getMessagesByUID(lastUid + 1, UIDFolder.LASTUID)
                 } else {
                     // 首次：拉最近 50 封，取最大 UID 作为基线，不回放历史
                     val count = folder.messageCount
@@ -154,7 +153,7 @@ object RelayMailClient {
                         val body = extractText(msg)
                         val from = (msg.from?.firstOrNull() as? InternetAddress)?.address ?: ""
                         val subject = msg.subject ?: ""
-                        val messageId = (msg.getHeader("Message-ID", null)?.firstOrNull() ?: "").trim()
+                        val messageId = (msg.getHeader("Message-ID")?.firstOrNull() ?: "").trim()
                         // 过滤：只保留工具回复（数据块 / 自动回复标记）。
                         // 普通人工邮件、自己发出的指令回流邮件都不解析。
                         if (RelayJson.isToolReply(body)) {
@@ -202,7 +201,7 @@ object RelayMailClient {
             val content = part.content
             when (content) {
                 is String -> content
-                is javax.mail.multipart.MimeMultipart -> {
+                is javax.mail.internet.MimeMultipart -> {
                     val sb = StringBuilder()
                     for (i in 0 until content.count) {
                         val bp = content.getBodyPart(i)

@@ -6,6 +6,7 @@ import android.widget.EditText
 import android.widget.Switch
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import com.example.migratable.R
 
 /** 邮箱配置页：所有字段可选可填，留空走默认值 */
 class RelaySettingsActivity : AppCompatActivity() {

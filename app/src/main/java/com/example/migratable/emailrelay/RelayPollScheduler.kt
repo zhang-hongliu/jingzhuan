@@ -17,7 +17,7 @@ object RelayPollScheduler {
     fun sync(context: Context) {
         RelayConfig.init(context)
         if (RelayConfig.autoPoll && RelayConfig.isReady()) {
-            val interval = RelayConfig.pollMinutes.coerceAtLeast(MIN_INTERVAL_MIN)
+            val interval = RelayConfig.pollMinutes.toLong().coerceAtLeast(MIN_INTERVAL_MIN)
             val request = PeriodicWorkRequestBuilder<RelayPollWorker>(interval, TimeUnit.MINUTES)
                 .setConstraints(
                     Constraints.Builder()

@@ -86,7 +86,6 @@ class RelayPollWorker(
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setContentIntent(pending)
             .setAutoCancel(true)
-            .build()
         NotificationHelper.showRelay(applicationContext, notification, reply.type.hashCode())
     }
 }
