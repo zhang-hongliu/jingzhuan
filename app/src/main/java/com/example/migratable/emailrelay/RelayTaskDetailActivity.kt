@@ -1,10 +1,13 @@
 package com.example.migratable.emailrelay
 
+import android.content.DialogInterface
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
+import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.example.migratable.R
 import androidx.lifecycle.lifecycleScope
@@ -28,7 +31,7 @@ class RelayTaskDetailActivity : AppCompatActivity() {
         taskKey = intent.getStringExtra(EXTRA_TASK_KEY).orEmpty()
         textStatus = findViewById(R.id.text_d_status)
 
-        replyAdapter = RelayReplyAdapter()
+        replyAdapter = RelayReplyAdapter { showReplyDialog() }
         val list = findViewById<RecyclerView>(R.id.list_detail_replies)
         list.layoutManager = LinearLayoutManager(this)
         list.adapter = replyAdapter
@@ -42,6 +45,59 @@ class RelayTaskDetailActivity : AppCompatActivity() {
         super.onResume()
         // 每次进入详情自动拉邮件更新状态
         pull(silent = true)
+    }
+
+    /** 弹出输入框，输入内容后给当前任务追加指令（message 指令） */
+    private fun showReplyDialog() {
+        val t = RelayTaskStore.get(this, taskKey)
+        if (t == null || t.id.isBlank()) {
+            Toast.makeText(this, "任务还没拿到 ID（可能还没收到创建回执），请先刷新", Toast.LENGTH_LONG).show()
+            return
+        }
+        val edit = EditText(this).apply {
+            hint = "输入要给任务追加的指令，例如：再加一个加载动画"
+            minLines = 3
+            gravity = android.view.Gravity.TOP
+        }
+        AlertDialog.Builder(this)
+            .setTitle("💬 回复任务 · ${t.title.ifBlank { t.id }}")
+            .setView(edit)
+            .setPositiveButton("发送") { _: DialogInterface, _: Int ->
+                val text = edit.text.toString().trim()
+                if (text.isBlank()) {
+                    Toast.makeText(this, "内容不能为空", Toast.LENGTH_SHORT).show()
+                    return@setPositiveButton
+                }
+                sendMessage(t.id, text)
+            }
+            .setNegativeButton("取消", null)
+            .show()
+    }
+
+    /** 发 message 指令：运行中注入、已结束则恢复执行；主题带 token 便于回执关联 */
+    private fun sendMessage(taskId: String, text: String) {
+        val json = RelayJson.buildCommand(action = "message", taskId = taskId, text = text)
+        val token = taskKey.ifBlank { RelayTaskStore.newToken() }
+        setBusy(true)
+        lifecycleScope.launch {
+            val result = RelayMailClient.sendCommand(
+                RelayConfig, json, subject = RelayTaskStore.subjectOf(token)
+            )
+            setBusy(false)
+            when (result) {
+                is MailResult.Success -> {
+                    Toast.makeText(this@RelayTaskDetailActivity, "已发送，正在拉取回执…", Toast.LENGTH_SHORT).show()
+                    pull(silent = true)
+                }
+                is MailResult.Failure -> Toast.makeText(
+                    this@RelayTaskDetailActivity, result.message, Toast.LENGTH_LONG
+                ).show()
+            }
+        }
+    }
+
+    private fun setBusy(busy: Boolean) {
+        findViewById<Button>(R.id.btn_detail_refresh).isEnabled = !busy
     }
 
     private fun pull(silent: Boolean = false) {

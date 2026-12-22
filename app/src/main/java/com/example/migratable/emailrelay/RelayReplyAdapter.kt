@@ -3,6 +3,7 @@ package com.example.migratable.emailrelay
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Button
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.example.migratable.R
@@ -10,14 +11,15 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-/** 回复列表适配器：按时间倒序展示结构化回复 */
-class RelayReplyAdapter : RecyclerView.Adapter<RelayReplyAdapter.VH>() {
+/** 回复列表适配器：按时间倒序展示结构化回复；可在每条上挂「回复任务」按钮 */
+class RelayReplyAdapter(
+    private val onReply: ((RelayReply) -> Unit)? = null
+) : RecyclerView.Adapter<RelayReplyAdapter.VH>() {
 
     private val items = mutableListOf<RelayReply>()
 
     fun submit(list: List<RelayReply>) {
         items.clear()
-        // 时间倒序，无时间的排最后
         items.addAll(list.sortedByDescending { if (it.time > 0) it.time else Long.MIN_VALUE })
         notifyDataSetChanged()
     }
@@ -29,6 +31,7 @@ class RelayReplyAdapter : RecyclerView.Adapter<RelayReplyAdapter.VH>() {
         val title: TextView = view.findViewById(R.id.text_title)
         val detail: TextView = view.findViewById(R.id.text_detail)
         val body: TextView = view.findViewById(R.id.text_text)
+        val btnReply: Button = view.findViewById(R.id.btn_reply)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
@@ -87,8 +90,15 @@ class RelayReplyAdapter : RecyclerView.Adapter<RelayReplyAdapter.VH>() {
         holder.detail.text = detail.toString().trim()
 
         val bodyText = r.text
-        holder.body.visibility = if (bodyText.isBlank()) View.GONE else View.VISIBLE
+        holder.body.visibility = if (bodyText.isNotBlank()) View.VISIBLE else View.GONE
         holder.body.text = bodyText
+
+        if (onReply != null) {
+            holder.btnReply.visibility = View.VISIBLE
+            holder.btnReply.setOnClickListener { onReply(r) }
+        } else {
+            holder.btnReply.visibility = View.GONE
+        }
     }
 
     override fun getItemCount() = items.size
